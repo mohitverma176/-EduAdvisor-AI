@@ -106,30 +106,38 @@ EMAIL_PASS=your_app_password
 ```
 
 ---
+## 🚀 Running the Project
 
-## ▶️ Run the Project
-
-### Backend
-
-```bash
-cd server
-npm start
-```
-
-### Frontend
+### 1. Clone the Repository
 
 ```bash
-cd client
-npm start
+git clone https://github.com/your-username/EduAdvisor-AI.git
+cd EduAdvisor-AI
 ```
 
-The application will run at:
+### 2. Install Backend Dependencies
+
+```bash
+npm install
+```
+
+### 3. Start the Backend Server
+
+```bash
+node server.js
+```
+
+### 4. Run the Frontend
+
+Open the project using the **Live Server** extension in Visual Studio Code.
+
+The frontend will be available at:
 
 ```
-http://localhost:3000
+http://localhost:5500
 ```
 
----
+> **Note:** Ensure the backend server is running before using the frontend so that API requests work correctly.
 
 ## 🚀 Workflow
 
@@ -154,32 +162,6 @@ http://localhost:3000
 - PDF Report Generation
 - Parent Portal
 - Multilingual Support
-
----
-
-## 📷 Screenshots
-
-### Login Page
-
-> Add screenshot here
-
----
-
-### Dashboard
-
-> Add screenshot here
-
----
-
-### AI Recommendation Panel
-
-> Add screenshot here
-
----
-
-### PDF Report
-
-> Add screenshot here
 
 ---
 
