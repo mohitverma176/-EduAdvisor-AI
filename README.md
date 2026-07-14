@@ -63,34 +63,6 @@ The platform allows teachers to manually enter student records or upload them th
 ---
 
 
-## ⚙️ Installation
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/your-username/EduAdvisor-AI.git
-
-cd EduAdvisor-AI
-```
-
-### Install Dependencies
-
-#### Backend
-
-```bash
-cd server
-npm install
-```
-
-#### Frontend
-
-```bash
-cd ../client
-npm install
-```
-
----
-
 ## 🔑 Environment Variables
 
 Create a `.env` file inside the **server** directory.
@@ -201,6 +173,4 @@ If you found this project helpful, please consider giving it a ⭐ on GitHub.
 
 For suggestions or collaboration:
 
-- **Mohit**
-- GitHub: https://github.com/your-username
-- LinkedIn: https://linkedin.com/in/your-profile
+
