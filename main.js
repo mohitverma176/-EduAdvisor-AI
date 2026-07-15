@@ -3,6 +3,12 @@ import { state } from "./state.js";
 import { initCharts, updateChartTheme } from "./charts.js";
 import { generateresponse, stopChatbot, createmsgelement } from "./chatbot.js";
 import { addStudent, parseCSV, generatePDF } from "./studentManager.js";
+import { notificationManager, notifySuccess, notifyWarning, notifyError, attachNotificationListeners } from "./notifications.js";
+import { initWeightage, getWeightage, calculateWeightedAverage, renderWeightagePanel } from "./weightage.js";
+import { initAssignments, renderAssignmentPanel, loadAssignments } from "./assignments.js";
+import { renderMarksPredictorPanel } from "./marksPredictor.js";
+import { renderTimelinePanel, renderTimelineChart, recordMarksSnapshot } from "./timeline.js";
+import { initAttendanceHistory, renderAttendancePanel } from "./attendance.js";
 
 // DOM Elements
 const langSelector = document.querySelector("#lang-selector");
@@ -122,6 +128,13 @@ const userdata = { message: "", file: {} };
 // Initialization
 window.addEventListener("DOMContentLoaded", () => {
     initCharts();
+    
+    // Initialize new feature modules
+    initWeightage();
+    initAssignments();
+    loadAssignments();
+    initAttendanceHistory();
+    attachNotificationListeners();
     
     // Setup Theme
     const islighttheme = localStorage.getItem("themeColor") === "light_mode";
@@ -296,14 +309,65 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         e.target.classList.add("active");
         
+        // Hide all views
         document.getElementById("dashboard-view").style.display = "none";
         document.getElementById("recommendations-view").style.display = "none";
         document.getElementById("parent-view").style.display = "none";
         document.getElementById("database-view").style.display = "none";
+        document.getElementById("assignments-view").style.display = "none";
+        document.getElementById("attendance-view").style.display = "none";
+        document.getElementById("weightage-view").style.display = "none";
+        document.getElementById("predictor-view").style.display = "none";
+        document.getElementById("timeline-view").style.display = "none";
         
         const tabId = e.target.id;
         if (tabId === "tab-analytics") {
             document.getElementById("dashboard-view").style.display = "grid";
+        } else if (tabId === "tab-assignments") {
+            const assignmentView = document.getElementById("assignments-view");
+            assignmentView.style.display = "block";
+            assignmentView.innerHTML = "";
+            const isTeacher = currentRole === "teacher";
+            const panel = renderAssignmentPanel(isTeacher);
+            assignmentView.appendChild(panel);
+        } else if (tabId === "tab-attendance") {
+            const attendanceView = document.getElementById("attendance-view");
+            attendanceView.style.display = "block";
+            attendanceView.innerHTML = "";
+            if (state.activeStudent) {
+                const panel = renderAttendancePanel(state.activeStudent);
+                if (panel) attendanceView.appendChild(panel);
+            } else {
+                attendanceView.innerHTML = '<div style="padding: 20px;"><p>Please select a student first</p></div>';
+            }
+        } else if (tabId === "tab-weightage") {
+            const weightageView = document.getElementById("weightage-view");
+            weightageView.style.display = "block";
+            weightageView.innerHTML = "";
+            const panel = renderWeightagePanel();
+            if (panel) weightageView.appendChild(panel);
+        } else if (tabId === "tab-predictor") {
+            const predictorView = document.getElementById("predictor-view");
+            predictorView.style.display = "block";
+            predictorView.innerHTML = "";
+            if (state.activeStudent) {
+                const panel = renderMarksPredictorPanel(state.activeStudent);
+                if (panel) predictorView.appendChild(panel);
+            } else {
+                predictorView.innerHTML = '<div style="padding: 20px;"><p>Please select a student first</p></div>';
+            }
+        } else if (tabId === "tab-timeline") {
+            const timelineView = document.getElementById("timeline-view");
+            timelineView.style.display = "block";
+            timelineView.innerHTML = "";
+            if (state.activeStudent) {
+                const panel = renderTimelinePanel(state.activeStudent);
+                if (panel) timelineView.appendChild(panel);
+                const chart = renderTimelineChart(state.activeStudent);
+                if (chart) timelineView.appendChild(chart);
+            } else {
+                timelineView.innerHTML = '<div style="padding: 20px;"><p>Please select a student first</p></div>';
+            }
         } else if (tabId === "tab-recommendations") {
             document.getElementById("recommendations-view").style.display = "block";
         } else if (tabId === "tab-parent") {
@@ -473,7 +537,9 @@ document.querySelector(".finish-btn")?.addEventListener("click", () => {
     };
     
     state.activeStudent = student;
+    recordMarksSnapshot(student);
     import("./charts.js").then(m => m.updateChartsAndKPIs(student));
+    notifySuccess("Student Profile Created Successfully 🎓");
     alert("Student Profile Created Successfully 🎓");
 });
 
